@@ -6,7 +6,8 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
+// using Microsoft.OpenApi.Models; // Old import from net9.0
 using Serilog;
 using trackrv2_efc;
 using trackrv2_efc.Entities;
@@ -169,24 +170,11 @@ try
             Type = SecuritySchemeType.Http,
             Scheme = JwtBearerDefaults.AuthenticationScheme,
             Description = "Enter your JWT Access Token",
-            Reference = new OpenApiReference { Id = "Bearer", Type = ReferenceType.SecurityScheme },
+            // Reference = new OpenApiReference { Id = "Bearer", Type = ReferenceType.SecurityScheme }, // Redacted in net:10
         };
         options.AddSecurityDefinition("Bearer", jwtSecurityScheme);
         options.AddSecurityRequirement(
-            new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer",
-                        },
-                    },
-                    Array.Empty<string>()
-                },
-            }
+            document=>new OpenApiSecurityRequirement{ [new OpenApiSecuritySchemeReference("Bearer", document)] = []}
         );
     });
 
@@ -269,20 +257,22 @@ try
             Log.Error(ex, "Der skete en fejl under oprettelse/opdatering af databasen.");
         }
     }
-
+    app.UseExceptionHandler();
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
     {
         // app.UseHttpsRedirection(); // Uncomment in local production
+        
+        // Swagger only accessible in development
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "TrackrV2 API v1");
+            c.RoutePrefix = "swagger";
+        });
     }
-    app.UseExceptionHandler();
     //app.MapOpenApi();
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "TrackrV2 API v1");
-        c.RoutePrefix = "swagger";
-    });
+    
     app.UseRouting();
     app.UseCors("CorsPolicy");
     app.UseIpRateLimiting();
