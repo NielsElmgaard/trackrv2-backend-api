@@ -9,7 +9,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080;https://+:8081
-      - JwtConfig__Key=${JWT_SECRET_KEY}
+      - JwtConfig__Key=${JwtConfig__Key}
       - JwtConfig__Issuer=${JwtConfig__Issuer}
       - JwtConfig__Audience=${JwtConfig__Audience}
       - CONNECTION_STRING=${CONNECTION_STRING}
