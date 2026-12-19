@@ -214,7 +214,7 @@ try
             options.SaveToken = true;
             var jwtKey =
                 builder.Configuration["JwtConfig:Key"]
-                ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+                ?? Environment.GetEnvironmentVariable("JwtConfig__Key");
 
             var rawIssuers = builder.Configuration["JwtConfig:Issuer"] ?? "http://localhost:8080";
             var rawAudiences =
